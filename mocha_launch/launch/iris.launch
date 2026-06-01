@@ -8,14 +8,28 @@
   <arg name="output" default="screen" />
   <arg name="vehicle_sdf" value="tarot" />
   <arg name="sdf" default="$(find mavlink_sitl_gazebo)/models/$(arg vehicle_sdf)/$(arg vehicle_sdf).sdf" />
+  <arg name="world" default="$(find mavlink_sitl_gazebo)/worlds/empty.world" />
+  <arg name="x" default="0" />
+  <arg name="y" default="0" />
+  <arg name="z" default="0.5" />
+  <arg name="R" default="0" />
+  <arg name="P" default="0" />
+  <arg name="Y" default="0" />
   <arg name="use_sim_time" default="true" />
+  <arg name="gui" default="true" />
 
   <!-- ====================== PX4 SITL + GAZEBO (UAV) ====================== -->
   <!-- Khởi động PX4 SITL + Gazebo Classic 11 + none_iris_3d_lidar -->
   <include file="$(find geometric_controller)/launch/mavros_posix_sitl.launch">
-    <arg name="gui" value="true" />
+    <arg name="gui" value="$(arg gui)" />
     <arg name="sdf" value="$(arg sdf)" />
-    <!-- <arg name="world"   value="$(find mocha_core)/worlds/your_world.world"/> -->
+    <arg name="world" value="$(arg world)" />
+    <arg name="x" value="$(arg x)" />
+    <arg name="y" value="$(arg y)" />
+    <arg name="z" value="$(arg z)" />
+    <arg name="R" value="$(arg R)" />
+    <arg name="P" value="$(arg P)" />
+    <arg name="Y" value="$(arg Y)" />
   </include>
 
   <!-- ====================== TẮT LỖI COMPRESSED DEPTH (rgb8) ====================== -->

@@ -92,7 +92,7 @@ class Comm_node:
             rospy.logdebug(f"{self.this_node} - Node - SENDMSG: " +
                            "Sync is running, abort")
             return
-        self.client_thread = SyncStatus.SYNCHRONIZING
+        self.syncStatus = SyncStatus.SYNCHRONIZING
         self.syncStatus_lock.release()
 
         # We're all set, send message
@@ -141,7 +141,7 @@ class Comm_node:
                     )
                     stop_ts = rospy.Time.now()
                     time_d = stop_ts - start_ts
-                    time_s = float(time_d.to_sec())
+                    time_s = max(float(time_d.to_sec()), 1e-9)
                     bw = len(reply)/time_s/1024/1024
                     stats = mocha_core.msg.Client_stats()
                     stats.header.stamp = rospy.Time.now()

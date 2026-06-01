@@ -73,6 +73,7 @@ class RequestHash(smach.State):
         comm = self.outer.get_comm_node()
         # Ask server for hash
         msg = Comm_msgs.GHEAD.name.encode()
+        self.outer.client_answer = None
         comm.connect_send_message(msg)
         # Wait for an answer in a polling fashion
         i = 0
@@ -146,6 +147,7 @@ class GetData(smach.State):
         rospy.logdebug(f"{comm.this_node} - Channel - GETDATA: {req_hash}")
         # Ask for hash
         msg = Comm_msgs.GDATA.name.encode() + req_hash
+        self.outer.client_answer = None
         comm.connect_send_message(msg)
         # Wait for an answer in a polling fashion
         i = 0
@@ -211,6 +213,7 @@ class TransmissionEnd(smach.State):
         rospy.logdebug(f"{comm.this_node} - Channel - DENDT")
         # Ask for hash
         msg = Comm_msgs.DENDT.name.encode() + self.outer.this_robot.encode()
+        self.outer.client_answer = None
         comm.connect_send_message(msg)
         # Wait for an answer in a polling fashion
         i = 0
