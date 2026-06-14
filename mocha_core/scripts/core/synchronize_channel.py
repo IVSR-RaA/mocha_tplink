@@ -109,11 +109,12 @@ class RequestHashReply(smach.State):
     def execute(self, userdata):
         self.outer.publishState("GetHashReply Start")
         deserialized = du.deserialize_headers(userdata.in_answer)
-        # print("REQUESTHASH: All ->", deserialized)
-        # FIXME(fernando): Configure this depending on the message type
-        # depending on the message type
+        # Request every advertised header that is absent locally. The server
+        # already applies LAST_MESSAGE or WHOLE_HISTORY when building GHEAD.
+        # Exact matching also lets an interrupted history replay resume older
+        # records after a newer record has already arrived.
         hash_list = self.outer.dbl.headers_not_in_local(deserialized,
-                                                        newer=True)
+                                                        newer=False)
         rospy.logdebug(f"======== - REQUESTHASH: {hash_list}")
         if len(hash_list):
             # We have hashes. Go get them

@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <arg name="robot_name" default="husky"/>
+  <arg name="x" default="2.0"/>
+  <arg name="y" default="0.0"/>
+  <arg name="z" default="0.5"/>
+  <arg name="yaw" default="0.0"/>
+  <arg name="joystick" default="false"/>
+
+  <arg name="robot_configs" default="$(find mocha_core)/config/robot_configs.yaml"/>
+  <arg name="topic_configs" default="$(find mocha_core)/config/topic_configs.yaml"/>
+  <arg name="radio_configs" default="$(find mocha_core)/config/radio_configs.yaml"/>
+  <arg name="output" default="screen"/>
+
+  <include file="$(find husky_gazebo)/launch/spawn_husky.launch">
+    <arg name="robot_namespace" value="$(arg robot_name)"/>
+    <arg name="x" value="$(arg x)"/>
+    <arg name="y" value="$(arg y)"/>
+    <arg name="z" value="$(arg z)"/>
+    <arg name="yaw" value="$(arg yaw)"/>
+    <arg name="joystick" value="$(arg joystick)"/>
+  </include>
+
+  <!--
+    husky_control/control.launch does not forward its namespace argument to
+    husky_description/description.launch. Without this override the URDF is
+    stored at /husky/robot_description, but gazebo_ros_control is configured
+    for namespace "/" and waits forever for /robot_description.
+  -->
+  <param name="/$(arg robot_name)/robot_description"
+         command="$(find xacro)/xacro '$(find husky_description)/urdf/husky.urdf.xacro'
+                  robot_namespace:=/$(arg robot_name)"/>
+
+  <include file="$(find mocha_core)/launch/database_translators_publishers.launch" pass_all_args="True"/>
+
+  <node pkg="mocha_core" type="fake_rssi.py" name="fake_rssi" output="screen">
+    <rosparam param="rssi_topics">
+      - /ddb/tplink/rssi/none_iris
+      - /ddb/tplink/rssi/jackal
+      - /ddb/tplink/rssi/husky
+      - /ddb/tplink/rssi/basestation
+    </rosparam>
+  </node>
+</launch>

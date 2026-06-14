@@ -33,7 +33,7 @@ class TplinkParser:
         rospy.loginfo(f"{self.this_robot} - TP-Link Parser - Starting")
 
         # Map radio -> robot
-        # Ví dụ: radio 'tplink_a' đang được robot 'ugv1' dùng
+        # Ví dụ: radio 'tplink_a' đang được robot 'jackal' dùng
         self.radio_to_robot: Dict[str, str] = {}
         for robot, cfg in self.robot_cfg.items():
             radio_name = cfg.get("using-radio")

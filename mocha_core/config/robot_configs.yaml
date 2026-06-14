@@ -36,6 +36,7 @@ basestation:
   clients:
     - "jackal"
     - "none_iris"
+    - "husky"
 
 jackal:
   node-type: "ground_robot"
@@ -44,6 +45,7 @@ jackal:
   base-port: "2234"
   clients:
     - "none_iris"
+    - "husky"
     - "basestation"
 
 none_iris:
@@ -53,4 +55,15 @@ none_iris:
   base-port: "6234"
   clients:
     - "jackal"
+    - "husky"
+    - "basestation"
+
+husky:
+  node-type: "ground_robot"
+  IP-address: "10.229.223.1"
+  using-radio: "radio_husky"
+  base-port: "7234"
+  clients:
+    - "jackal"
+    - "none_iris"
     - "basestation"

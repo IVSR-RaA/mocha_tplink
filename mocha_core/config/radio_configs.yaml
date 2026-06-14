@@ -26,6 +26,7 @@
 # semi realistic simulation, use virtual IP near with real hardware -------------------------------------
 # sudo ip addr add 10.229.221.1/24 dev lo
 # sudo ip addr add 10.229.222.1/24 dev lo
+# sudo ip addr add 10.229.223.1/24 dev lo
 # sudo ip addr add 10.249.171.1/24 dev lo
 radio_base:
         MAC-address: ["00:00:00:00:00:01"]
@@ -34,6 +35,10 @@ radio_base:
 radio_ugv:
         MAC-address: ["00:00:00:00:00:02"]
         computed-IP-address: "10.229.222.1"
+
+radio_husky:
+        MAC-address: ["00:00:00:00:00:04"]
+        computed-IP-address: "10.229.223.1"
 
 radio_uav:
         MAC-address: ["00:00:00:00:00:03"]

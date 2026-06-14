@@ -215,15 +215,20 @@ class DBwLock():
         return ts_dict
 
     def headers_not_in_local(self, remote_header_list, newer=False):
-        # Compares a remote header list with the local database.
-        # If newer is True, only headers newer than the local ones are
-        # returned. Otherwise, all the headers are returned.
+        """Return remote headers that should be requested from a peer.
+
+        With ``newer=False``, compare exact headers and return every record
+        absent from the local database. This is required to resume an
+        interrupted WHOLE_HISTORY transfer after a newer record has arrived.
+
+        ``newer=True`` retains the legacy timestamp-only behavior.
+        """
         assert isinstance(remote_header_list, list)
         assert isinstance(newer, bool)
 
         missing_headers = []
         if not newer:
-            local_headers = self.get_header_list()
+            local_headers = set(self.get_header_list())
             for h in remote_header_list:
                 if h not in local_headers:
                     missing_headers.append(h)

@@ -1,22 +1,35 @@
 #!/usr/bin/env python3
 import os
-import pdb
 import sys
 
 import rospkg
 import rospy
 import yaml
-import re
 import mocha_core.msg
 
 import mocha_core.srv
 
 
+def select_records_for_publication(records, msg_history, last_timestamp):
+    """Select unseen database records according to the topic history policy."""
+    ordered = sorted(
+        records,
+        key=lambda record: (
+            record["timestamp"].secs,
+            record["timestamp"].nsecs,
+            record["header"],
+        ),
+    )
+    if msg_history == "WHOLE_HISTORY":
+        return ordered
+    if not ordered or ordered[-1]["timestamp"] <= last_timestamp:
+        return []
+    return [ordered[-1]]
+
+
 class TopicPublisher():
     def __init__(self, this_robot, target, msg_history="WHOLE_HISTORY"):
-
         self.this_robot = this_robot
-
 
         # Service configuration
         self.__select_service = "integrate_database/SelectDB"
@@ -47,23 +60,25 @@ class TopicPublisher():
                                           mocha_core.msg.Header_pub,
                                           queue_size=10)
         for t in target:
-            robot, robot_id, topic, topic_id, obj = t
-            if robot not in self.__robot_list:
+            if len(t) == 5:
+                robot, robot_id, topic, topic_id, obj = t
+                topic_history = msg_history
+            else:
+                robot, robot_id, topic, topic_id, obj, topic_history = t
+            if robot_id not in self.__robot_list:
                 self.__robot_list.append(robot_id)
-            self.publishers[(robot_id, topic_id)] = {"pub": rospy.Publisher(f"/{robot}{topic}",
-                                                         obj,
-                                                         queue_size=10),
-                                                         "ts": rospy.Time(1, 0)}
-
+            self.publishers[(robot_id, topic_id)] = {
+                "pub": rospy.Publisher(f"/{robot}{topic}", obj, queue_size=10),
+                "ts": rospy.Time(1, 0),
+                "msg_history": topic_history,
+            }
 
     def run(self):
         rospy.loginfo(f"{self.this_robot} - Topic Publisher - Started")
         rate = rospy.Rate(10)
-        headers = set()
+        processed_headers = set()
         while not rospy.is_shutdown():
             for robot_id in self.__robot_list:
-                headers_to_get = []
-
                 try:
                     answ = self.__select_db(robot_id, None, None)
                 except rospy.ServiceException as exc:
@@ -71,13 +86,13 @@ class TopicPublisher():
                     continue
                 returned_headers = du.deserialize_headers(answ.headers)
                 if len(returned_headers) == 0:
-                    rate.sleep()
                     continue
 
-                for header_ in returned_headers:
-                    if header_ not in headers:
-                        headers_to_get.append(header_)
-
+                headers_to_get = [
+                    header for header in returned_headers
+                    if header not in processed_headers
+                ]
+                records_by_topic = {}
                 for get_header in headers_to_get:
                     rospy.logdebug(f"Getting headers {get_header}")
                     try:
@@ -86,26 +101,44 @@ class TopicPublisher():
                         rospy.logerr("Service did not process request: " +
                                      str(exc))
                         continue
-                    headers.add(get_header)
 
                     ans_robot_id, ans_topic_id, ans_ts, ans_data = du.parse_answer(answ,
                                                                                    msg_types)
-                    for t in self.publishers.keys():
-                        if t == (ans_robot_id, ans_topic_id):
-                            assert isinstance(ans_data,
-                                              self.publishers[t]['pub'].data_class)
-                            # FIXME: remove this line once we have proper time
-                            # filtering implemented
-                            if ans_ts > self.publishers[t]["ts"]:
-                                self.publishers[t]["ts"] = ans_ts
-                                self.publishers[t]["pub"].publish(ans_data)
-                                self.header_pub.publish(get_header)
-                                rospy.logdebug(f"Publishing robot_id: {ans_robot_id}" +
-                                               f" - topic: {ans_topic_id}")
-                            else:
-                                rospy.logdebug(f"Skipping robot_id: {ans_robot_id}" +
-                                               f" - topic: {ans_topic_id} as there is an old ts")
-                rate.sleep()
+                    topic_key = (ans_robot_id, ans_topic_id)
+                    processed_headers.add(get_header)
+                    if topic_key not in self.publishers:
+                        rospy.logwarn(
+                            f"No publisher for robot_id={ans_robot_id}, "
+                            f"topic_id={ans_topic_id}"
+                        )
+                        continue
+                    records_by_topic.setdefault(topic_key, []).append({
+                        "header": get_header,
+                        "timestamp": ans_ts,
+                        "data": ans_data,
+                    })
+
+                for topic_key, records in records_by_topic.items():
+                    publisher = self.publishers[topic_key]
+                    selected_records = select_records_for_publication(
+                        records,
+                        publisher["msg_history"],
+                        publisher["ts"],
+                    )
+                    for record in selected_records:
+                        assert isinstance(
+                            record["data"], publisher["pub"].data_class
+                        )
+                        publisher["pub"].publish(record["data"])
+                        self.header_pub.publish(record["header"])
+                        if record["timestamp"] > publisher["ts"]:
+                            publisher["ts"] = record["timestamp"]
+                        rospy.logdebug(
+                            f"Publishing robot_id={topic_key[0]}, "
+                            f"topic_id={topic_key[1]}, "
+                            f"history={publisher['msg_history']}"
+                        )
+            rate.sleep()
 
 
 if __name__ == "__main__":
@@ -158,7 +191,15 @@ if __name__ == "__main__":
         for topic_id, topic in enumerate(topic_list):
             msg_topic = topic["msg_topic"]
             obj = msg_types[robot_id][topic_id]["obj"]
-            robot_tuple = (robot, robot_id, topic["msg_topic"], topic_id, obj)
+            msg_history = topic.get("msg_history", "LAST_MESSAGE")
+            robot_tuple = (
+                robot,
+                robot_id,
+                msg_topic,
+                topic_id,
+                obj,
+                msg_history,
+            )
             list_of_topics.add(robot_tuple)
 
     pub = TopicPublisher(this_robot, list_of_topics)

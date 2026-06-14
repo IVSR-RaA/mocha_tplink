@@ -9,6 +9,7 @@ rssi_topics = rospy.get_param(
     [
         "/ddb/tplink/rssi/none_iris",
         "/ddb/tplink/rssi/jackal",
+        "/ddb/tplink/rssi/husky",
         "/ddb/tplink/rssi/basestation",
     ],
 )

@@ -19,7 +19,7 @@
   <arg name="gui" default="true" />
 
   <!-- ====================== PX4 SITL + GAZEBO (UAV) ====================== -->
-  <!-- Khởi động PX4 SITL + Gazebo Classic 11 + none_iris_3d_lidar -->
+  <!-- Khởi động PX4 SITL + Gazebo Classic 11 + UAV lidar model -->
   <include file="$(find geometric_controller)/launch/mavros_posix_sitl.launch">
     <arg name="gui" value="$(arg gui)" />
     <arg name="sdf" value="$(arg sdf)" />

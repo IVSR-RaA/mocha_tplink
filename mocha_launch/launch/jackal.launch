@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <launch>
   <!-- ====================== ARGUMENTS ====================== -->
-  <!-- robot_name vẫn giữ để MOCHA database + translators namespace đúng -->
+  <!-- robot_name controls the MOCHA/database namespace. The Gazebo model remains Jackal. -->
   <arg name="robot_name"      default="jackal"/>
   <arg name="x"               default="2.0"/>
   <arg name="y"               default="0.0"/>
@@ -25,7 +25,6 @@
   </include>
 
   <!-- ====================== 2. MOCHA STACK ====================== -->
-  <!-- MOCHA vẫn dùng robot_name="jackal" để namespace topics đúng -->
   <include file="$(find mocha_core)/launch/database_translators_publishers.launch" pass_all_args="True"/>
 
   <!-- Launch FAKE RSSI (for testing without real TPLINK radio) -->

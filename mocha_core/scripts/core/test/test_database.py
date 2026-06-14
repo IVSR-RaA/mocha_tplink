@@ -86,6 +86,24 @@ class test(unittest.TestCase):
         self.assertListEqual(discover_extra_header,
                              new_headers)
 
+    def test_exact_header_comparison_resumes_older_history(self):
+        dbl = sample_db.get_sample_dbl()
+        remote_headers = [
+            ROBOT0_TOPIC1_PRIO1_NEW,
+            ROBOT0_TOPIC1_PRIO1_OLD,
+        ]
+
+        # Simulate a partial transfer where the newest record arrived first.
+        del dbl.db[0][1][ROBOT0_TOPIC1_PRIO1_OLD]
+
+        missing = dbl.headers_not_in_local(remote_headers, newer=False)
+        self.assertListEqual(missing, [ROBOT0_TOPIC1_PRIO1_OLD])
+
+        # The legacy timestamp filter cannot recover this older record.
+        missing_newer_only = dbl.headers_not_in_local(remote_headers,
+                                                       newer=True)
+        self.assertListEqual(missing_newer_only, [])
+
     def test_find_header(self):
         dbl = sample_db.get_sample_dbl()
         header = b'\x01\x00\x01O\x00\xc7'

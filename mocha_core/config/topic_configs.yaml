@@ -22,6 +22,19 @@ ground_robot:
     msg_priority: "HIGH_PRIORITY"
     msg_history: "WHOLE_HISTORY"
 
+  # Optional YOLOv8 object detection metadata. The detector publishes these
+  # locally as /yolo/*; remote topic_publisher republishes them as
+  # /<robot_name>/yolo/* on the receiving ROS master.
+  - msg_topic: "/yolo/detections"
+    msg_type: "vision_msgs/Detection2DArray"
+    msg_priority: "MEDIUM_PRIORITY"
+    msg_history: "LAST_MESSAGE"
+
+  - msg_topic: "/yolo/objects"
+    msg_type: "std_msgs/String"
+    msg_priority: "MEDIUM_PRIORITY"
+    msg_history: "LAST_MESSAGE"
+
 
 
 aerial_robot:
@@ -30,6 +43,17 @@ aerial_robot:
     msg_type: "super_lio_lamp_adapter/KeyframeVae"
     msg_priority: "HIGH_PRIORITY"
     msg_history: "WHOLE_HISTORY"
+
+  # Optional YOLOv8 object detection metadata. Keep annotated images local.
+  - msg_topic: "/yolo/detections"
+    msg_type: "vision_msgs/Detection2DArray"
+    msg_priority: "MEDIUM_PRIORITY"
+    msg_history: "LAST_MESSAGE"
+
+  - msg_topic: "/yolo/objects"
+    msg_type: "std_msgs/String"
+    msg_priority: "MEDIUM_PRIORITY"
+    msg_history: "LAST_MESSAGE"
 
   # - msg_topic: "/vae_encoder/output/latent_vector"  # the changing of every waypoint 
   #   msg_type: "sensor_msgs/PointCloud2"
